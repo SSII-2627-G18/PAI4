@@ -33,6 +33,16 @@ Quality gates: A en modo aviso (tras el análisis) y B bloqueante (tras el DAST)
 - **Entorno `production`** (Settings → Environments): añadir revisores obligatorios para que el despliegue exija aprobación manual.
 - Las herramientas se ejecutan como imágenes Docker fijadas por digest y las actions por hash de commit.
 
+## Demostrar el camino verde (opcional)
+
+Las ejecuciones automáticas terminan en rojo por el Gate B, que es el comportamiento esperado. Para comprobar que el pipeline también sabe pasar:
+
+1. Actions → «DevSecOps pipeline» → *Run workflow* (rama `main`).
+2. En `zap_min_risk`, escribe `3` (solo bloquean alertas High; Juice Shop no produce ninguna).
+3. Gate B pasa y el job de producción queda pendiente de la aprobación del entorno `production`.
+
+No se cambia el umbral por defecto (`2`, Medium) de las ejecuciones automáticas.
+
 ## DefectDojo (local)
 
 El pipeline importa los informes por la API. Para reproducir el entorno en local, `scripts/defectdojo_arrancar.sh` levanta DefectDojo en el puerto 8080, genera todas las claves y deja `DD_URL` y `DD_TOKEN` en `ci/defectdojo/.salida`. Para importar o triar a mano:
