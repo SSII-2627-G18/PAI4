@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Levanta un DefectDojo efímero con ci/defectdojo/docker-compose.yml y obtiene un token de la API.
+# Levanta un DefectDojo local y desechable con ci/defectdojo/docker-compose.yml y obtiene un token de la API.
 #
-# - Genera contraseña y claves aleatorias en cada ejecución (nada se guarda en el repositorio).
+# - Genera todas las contraseñas y claves aleatorias en cada arranque (nada se guarda en el repositorio).
 # - Escribe DD_URL y DD_TOKEN en $GITHUB_ENV (en el CI) o en la ruta de $SALIDA (en local).
 #
 # Variables opcionales: DD_PORT (8080), COMPOSE_PROJECT_NAME (ddci), ESPERA_MAX_S (480)
@@ -17,11 +17,14 @@ umask 077
 DD_ADMIN_PASSWORD="$(openssl rand -hex 16)"
 DD_SECRET_KEY="$(openssl rand -hex 32)"
 DD_CREDENTIAL_AES_256_KEY="$(openssl rand -hex 16)"   # 32 caracteres
+DD_DB_PASSWORD="$(openssl rand -hex 16)"
 echo "::add-mask::$DD_ADMIN_PASSWORD"
+echo "::add-mask::$DD_DB_PASSWORD"
 cat > "$DIR/.env" <<EOF
 DD_ADMIN_PASSWORD=$DD_ADMIN_PASSWORD
 DD_SECRET_KEY=$DD_SECRET_KEY
 DD_CREDENTIAL_AES_256_KEY=$DD_CREDENTIAL_AES_256_KEY
+DD_DB_PASSWORD=$DD_DB_PASSWORD
 EOF
 
 docker compose -f "$DIR/docker-compose.yml" --env-file "$DIR/.env" up -d

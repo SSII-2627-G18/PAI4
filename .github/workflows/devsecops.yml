@@ -7,6 +7,13 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    # Ejecución manual: permite bajar el umbral a 3 (High) para demostrar el camino verde del
+    # pipeline sin cambiar el umbral por defecto de las ejecuciones automáticas.
+    inputs:
+      zap_min_risk:
+        description: "Riesgo mínimo de ZAP que bloquea (3 = High, 2 = Medium)"
+        required: false
+        default: "2"
 
 permissions:
   contents: read
@@ -15,10 +22,11 @@ env:
   # Herramientas fijadas por digest (cadena de suministro reproducible).
   SEMGREP_IMAGE: semgrep/semgrep@sha256:67518c174185a2043fdbed16c70631b79209499b3671178e7194379b48295a0d # 1.185.0
   TRIVY_IMAGE: aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb # 0.76.2
-  ZAP_IMAGE: ghcr.io/zaproxy/zaproxy@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af # stable
+  ZAP_IMAGE: ghcr.io/zaproxy/zaproxy@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af # 2.17.0
   # Gate B: riesgo ZAP mínimo que bloquea (3 = High, 2 = Medium). Con el escaneo baseline
-  # Juice Shop no produce alertas High, por eso el umbral parte de Medium.
-  ZAP_MIN_RISK: "2"
+  # Juice Shop no produce alertas High, por eso el umbral parte de Medium. En una ejecución
+  # manual se puede pasar 3 para comprobar el camino verde (ver README).
+  ZAP_MIN_RISK: ${{ github.event.inputs.zap_min_risk || '2' }}
 
 jobs:
   # ── Etapa 1 · Build ───────────────────────────────────────────────────────
@@ -176,7 +184,8 @@ jobs:
   deploy:
     name: Producción (simulada)
     needs: gate-b
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Solo desde main: push normal o ejecución manual (para demostrar el camino verde con ZAP_MIN_RISK=3).
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     # El entorno `production` debe tener revisores obligatorios en Settings > Environments.
     environment: production

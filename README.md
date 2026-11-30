@@ -22,7 +22,7 @@ Quality gates: A en modo aviso (tras el análisis) y B bloqueante (tras el DAST)
 | `scripts/gate.py` | Evalúa los informes contra el umbral de cada quality gate. |
 | `scripts/avisos.sh` | Avisa al equipo del resultado de los gates: comentario en la PR o, en un push, en el commit (menciona a su autor). |
 | `scripts/defectdojo_*.sh/.py` | Importan los informes a DefectDojo por la API (lo usa el pipeline), activan la deduplicación y aplican el triaje como código (reglas y justificaciones versionadas; estos dos se ejecutan a mano). |
-| `ci/defectdojo/docker-compose.yml` | DefectDojo mínimo y desechable (v3.5.202), de cuando el pipeline levantaba una instancia efímera. Hoy no lo usa el pipeline; se conserva para poder recuperarlo. |
+| `ci/defectdojo/docker-compose.yml` | DefectDojo mínimo y desechable (v3.5.202), legado: el pipeline ya no lo levanta. Se conserva para reproducir una instancia local con `scripts/defectdojo_arrancar.sh`, que genera todas las claves (incluida la de PostgreSQL). |
 | `docs/diagramas/` | Diagramas de diseño del pipeline. |
 | `docs/correspondencia-diagramas.md` | Dónde está implementado cada elemento de los dos diagramas. |
 | `docs/triaje.md` | Flujo de triaje, decisiones aplicadas y ajustes de reglas de las herramientas. |
@@ -33,13 +33,23 @@ Quality gates: A en modo aviso (tras el análisis) y B bloqueante (tras el DAST)
 - **Entorno `production`** (Settings → Environments): añadir revisores obligatorios para que el despliegue exija aprobación manual.
 - Las herramientas se ejecutan como imágenes Docker fijadas por digest y las actions por hash de commit.
 
+## Demostrar el camino verde (opcional)
+
+Las ejecuciones automáticas terminan en rojo por el Gate B, que es el comportamiento esperado. Para comprobar que el pipeline también sabe pasar:
+
+1. Actions → «DevSecOps pipeline» → *Run workflow* (rama `main`).
+2. En `zap_min_risk`, escribe `3` (solo bloquean alertas High; Juice Shop no produce ninguna).
+3. Gate B pasa y el job de producción queda pendiente de la aprobación del entorno `production`.
+
+No se cambia el umbral por defecto (`2`, Medium) de las ejecuciones automáticas.
+
 ## DefectDojo (local)
 
-El pipeline importa solo los informes. Para importarlos o triarlos a mano contra el DefectDojo local:
+El pipeline importa los informes por la API. Para reproducir el entorno en local, `scripts/defectdojo_arrancar.sh` levanta DefectDojo en el puerto 8080, genera todas las claves y deja `DD_URL` y `DD_TOKEN` en `ci/defectdojo/.salida`. Para importar o triar a mano:
 
 ```bash
-DD_URL=http://127.0.0.1:8082 DD_TOKEN=<token> REPORTS=<carpeta con los informes> bash scripts/defectdojo_import.sh
-DD_URL=http://127.0.0.1:8082 DD_TOKEN=<token> python3 scripts/defectdojo_triaje.py
+DD_URL=http://127.0.0.1:8080 DD_TOKEN=<token> REPORTS=<carpeta con los informes> bash scripts/defectdojo_import.sh
+DD_URL=http://127.0.0.1:8080 DD_TOKEN=<token> python3 scripts/defectdojo_triaje.py
 ```
 
 La aplicación es vulnerable a propósito: solo se analiza la versión desplegada por el propio equipo.
