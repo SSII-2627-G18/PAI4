@@ -46,19 +46,33 @@ def decidir(hallazgo, herramienta):
     if herramienta == "Semgrep" and "data/static/codefixes/" in ruta and "iacLeaked" not in ruta:
         return ("false_p", "Falso positivo: fragmento de código de ayuda de un reto de Juice Shop. "
                 "Se sirve como texto en la interfaz y nunca se ejecuta en la aplicación.")
-    if any(x in ruta for x in ("iacLeakedKeyChallenge", "terraform/networking.tf", "test/smoke/Dockerfile")):
+    if any(x in ruta for x in ("iacLeakedKeyChallenge", "terraform/networking.tf",
+                               "terraform/main.tf", "test/smoke/Dockerfile")):
         return ("out_of_scope", "Fuera de alcance: Terraform de AWS y ficheros de prueba de Juice Shop que el "
                 "equipo no despliega (el despliegue es con Docker). No afectan al entorno analizado.")
     if herramienta == "Semgrep" and sev == "High":
         return ("verified", "Verdadero positivo: consulta o código construido con datos del usuario. "
                 "Vulnerabilidad real (intencionada en Juice Shop).")
+    if herramienta == "Semgrep" and any(x in titulo for x in (
+            "express-res-sendfile", "express-open-redirect", "express-check-directory-listing")):
+        return ("verified", "Verdadero positivo: envío de ficheros, redirección o listado de directorios sin "
+                "validar la entrada; comportamiento intencionado de Juice Shop.")
     if herramienta == "Semgrep" and "hardcoded-jwt-secret" in titulo:
         return ("verified", "Verdadero positivo: secreto JWT incrustado en el código (intencionado en Juice Shop).")
     if herramienta == "Trivy" and ruta.startswith("k8s/"):
         return ("verified", "Verdadero positivo: manifiesto de K8s del equipo, inseguro a propósito "
                 "para demostrar la detección de IaC.")
-    if herramienta == "ZAP" and ("Content Security Policy" in titulo or "Cross-Domain" in titulo):
-        return ("verified", "Verdadero positivo: configuración ausente confirmada en la respuesta real de la app.")
+    if herramienta == "Trivy" and "DS-0001" in titulo:
+        return ("verified", "Verdadero positivo: la imagen usa la etiqueta latest, que no es reproducible "
+                "aunque la base del pipeline esté fijada por digest.")
+    if herramienta == "ZAP" and any(x in titulo for x in (
+            "Content Security Policy", "Cross-Domain", "Cross-Origin-Embedder-Policy",
+            "Cross-Origin-Opener-Policy", "Deprecated Feature Policy")):
+        return ("verified", "Verdadero positivo: cabecera de seguridad ausente o configuración débil "
+                "confirmada en la respuesta real de la app.")
+    if herramienta == "ZAP" and "Dangerous JS Functions" in titulo:
+        return ("verified", "Verdadero positivo: uso de funciones peligrosas (eval/Function) en el frontend, "
+                "intencionado en Juice Shop.")
     return None
 
 

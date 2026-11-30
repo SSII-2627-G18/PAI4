@@ -29,7 +29,7 @@ La columna «Comprobado» indica cómo se verificó cada rama sobre el DefectDoj
 |---|---|---|
 | Herramienta detecta un hallazgo | jobs `sast`, `iac` y `dast` (generan el informe) | Ejecuciones de GitHub |
 | ¿Supera el umbral? | `scripts/gate.py` | Gate A y B en las ejecuciones |
-| «Sin bloqueo»: se importa igual | el job `defectdojo` importa todos los hallazgos, superen o no el umbral | Importación de 147 hallazgos |
+| «Sin bloqueo»: se importa igual | el job `defectdojo` importa todos los hallazgos, superen o no el umbral | Importación de 148 hallazgos |
 | ¿Etapa bloqueante? | `gate-a` (aviso, no detiene) frente a `gate-b` (falla el job y `deploy` no se ejecuta) | Ejecuciones de GitHub |
 | Modo aviso: sigue y avisa en la PR | `gate-a` y job `avisos` (comentario en la PR; en un push, en el commit) | Comentario del bot en el commit |
 | Bloquea (Gate B): sin deploy, avisa al autor | `gate-b` falla; job `avisos` comenta mencionando a quien subió el cambio | Comentario del bot en el commit |
@@ -39,7 +39,7 @@ La columna «Comprobado» indica cómo se verificó cada rama sobre el DefectDoj
 | ¿Lo repite otro test? Sí: se marca Duplicate | Deduplicación activada en DefectDojo (`scripts/defectdojo_configurar.sh`) | Importar el mismo informe como test nuevo: 26 de 26 hallazgos marcados Duplicate, apuntando al original |
 | Hallazgo nuevo: se crea como Active | `reimport-scan` | Primera importación |
 | ¿Qué severidad tiene? SLA de 7, 30, 90 y 120 días | Configuración de SLA de DefectDojo (la que trae por defecto) | Los hallazgos activos muestran sus días restantes: 23 (High), 83 (Medium) y 113 (Low) |
-| Triaje en DefectDojo | `scripts/defectdojo_triaje.py` (reglas, se ejecuta a mano) y revisión del equipo en la interfaz | 4 falsos positivos, 94 fuera de alcance y 25 verificados |
+| Triaje en DefectDojo | `scripts/defectdojo_triaje.py` (reglas, se ejecuta a mano) y revisión del equipo en la interfaz | 4 falsos positivos, 96 fuera de alcance, 40 verificados y 8 con riesgo aceptado |
 | Falso positivo / fuera de alcance / riesgo aceptado / real | Estados de DefectDojo. El riesgo aceptado solo se fija en la interfaz, no por API | Notas de justificación en cada hallazgo |
 | Corregir y commit, vuelve al inicio | manual: un nuevo `push` lanza otra vez el pipeline | n/a |
 
