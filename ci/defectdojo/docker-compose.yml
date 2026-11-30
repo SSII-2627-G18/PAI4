@@ -1,10 +1,11 @@
-# DefectDojo MÍNIMO Y EFÍMERO para el pipeline (adaptado del docker-compose.yml oficial, v3.5.202).
-# Se levanta dentro del runner de GitHub, recibe los informes y desaparece al terminar el job.
-# Las claves se generan en cada ejecución (ver .github/workflows/devsecops.yml), no hay secretos en el repo.
+# DefectDojo MÍNIMO Y DESECHABLE (adaptado del docker-compose.yml oficial, v3.5.202).
+# LEGADO: el pipeline ya no lo levanta; se conserva para poder reproducir una instancia local con
+# scripts/defectdojo_arrancar.sh, que genera todas las claves, incluida la de PostgreSQL.
+# No hay secretos en el repositorio: todas las claves se generan en cada arranque.
 # Imágenes: registry.defectdojo.com (para usar Docker Hub, DD_IMAGE_REGISTRY=docker.io).
 
 x-django-env: &django-env
-  DD_DATABASE_URL: postgresql://defectdojo:defectdojo@postgres:5432/defectdojo
+  DD_DATABASE_URL: postgresql://defectdojo:${DD_DB_PASSWORD:?falta DD_DB_PASSWORD}@postgres:5432/defectdojo
   DD_CELERY_BROKER_URL: redis://valkey:6379/0
   DD_CACHE_URL: redis://valkey:6379/1
   DD_SECRET_KEY: "${DD_SECRET_KEY:?falta DD_SECRET_KEY}"
@@ -93,7 +94,7 @@ services:
       PGDATA: /var/lib/postgresql/data
       POSTGRES_DB: defectdojo
       POSTGRES_USER: defectdojo
-      POSTGRES_PASSWORD: defectdojo
+      POSTGRES_PASSWORD: "${DD_DB_PASSWORD:?falta DD_DB_PASSWORD}"
     volumes:
       - defectdojo_postgres:/var/lib/postgresql/data
 
