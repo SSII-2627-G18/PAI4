@@ -7,7 +7,7 @@ y dónde está implementado. Todo lo que aparece en el pipeline está en un diag
 
 | Elemento del diagrama | Dónde está en el repositorio |
 |---|---|
-| Disparador «Push o pull request a main» | `on:` de `.github/workflows/devsecops.yml` |
+| Disparador «Push, PR o ejecución manual a main» | `on:` de `.github/workflows/devsecops.yml` (la ejecución manual permite `zap_min_risk=3` para el camino verde) |
 | Build · imagen (`docker build`) | job `build` |
 | Análisis · Semgrep (SAST) → `semgrep.json` | job `sast` |
 | Análisis · Trivy (IaC) → `trivy.json` | job `iac` |
