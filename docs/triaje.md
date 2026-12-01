@@ -20,13 +20,17 @@ Las reglas están versionadas y cada decisión deja una nota con su justificaci�
 | Falso positivo | 4 (Semgrep, High) | Fragmentos de código de ayuda de los retos de Juice Shop (`data/static/codefixes`). Se muestran como texto en la aplicación y nunca se ejecutan, aunque contienen patrones de inyección SQL a propósito. | `defectdojo_triaje.py` y ajuste de Semgrep |
 | Fuera de alcance | 96 (86 Trivy, 10 Semgrep) | Terraform de AWS y ficheros de prueba de Juice Shop que el equipo no despliega (el despliegue es con Docker). | `defectdojo_triaje.py` |
 | Verificado | 40 (14 Semgrep, 20 Trivy, 6 ZAP) | Vulnerabilidades reales: inyección SQL en `login.ts` y `search.ts`, `eval` en `userProfile.ts`, secreto JWT incrustado, envío de ficheros y redirecciones abiertas, etiqueta `latest` del Dockerfile, nuestro manifiesto de Kubernetes inseguro a propósito, y las alertas de ZAP sobre CSP, configuración cross-domain y cabeceras COEP/COOP. | `defectdojo_triaje.py` |
-| Riesgo aceptado | 8 (2 Semgrep, 2 Trivy, 4 ZAP) | Hallazgos de higiene o informativos sin impacto en el entorno analizado: antigüedad mínima de paquetes npm (`.npmrc`), `HEALTHCHECK` ausente y alertas informativas de ZAP. | Interfaz de DefectDojo (la API no permite fijar este estado) |
+| Riesgo aceptado | 7 (2 Semgrep, 2 Trivy, 3 ZAP) | Hallazgos de higiene o informativos sin impacto en el entorno analizado: antigüedad mínima de paquetes npm (`.npmrc`), `HEALTHCHECK` ausente y alertas informativas de ZAP. | Aceptaciones de riesgo de DefectDojo |
 
 Los «fuera de alcance» y los «riesgo aceptado» **se mantienen visibles** en DefectDojo (no se excluyen del análisis): se decidió así para que quede
 constancia de qué se descartó y por qué. Solo los falsos positivos se excluyen del análisis.
 
-El triaje automático cubre 17 de los 25 hallazgos que quedaban abiertos; los 8 de riesgo aceptado se marcan a mano en DefectDojo porque ese estado
-no se puede fijar por API.
+El triaje automático cubre 17 de los 25 hallazgos que quedaban abiertos; los 8 restantes se resolvieron a mano: 7 con riesgo aceptado y 1 que
+cerró una reimportación posterior.
+
+En una ejecución posterior aparecieron 2 alertas informativas nuevas de ZAP y desapareció otra; `close_old_findings` cerró las 3 que ya no se
+detectaban. Por eso DefectDojo acaba con 150 hallazgos: 4 falsos positivos + 96 fuera de alcance + 40 verificados + 7 con riesgo aceptado +
+3 cerrados.
 
 ## Ajustes de reglas realizados
 
